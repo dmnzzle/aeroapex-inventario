@@ -1,0 +1,23 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: aeroapex-inventario
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/aeroapex_inventario}
+    username: ${DB_USER:aeroapex}
+    password: ${DB_PASSWORD:aeroapex}
+  jpa:
+    # El esquema lo administra Flyway; Hibernate solo comprueba que coincida.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+
+app:
+  zona-horaria: America/Bogota
