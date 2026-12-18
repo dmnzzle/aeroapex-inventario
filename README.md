@@ -1,8 +1,10 @@
 # Aero Apex: inventario y ventas
 
-API REST para controlar el inventario y las ventas de Aero Apex Accesorios, un negocio de accesorios para motocicletas en Bogotá y Soacha.
+Aplicación web y API REST para controlar el inventario y las ventas de Aero Apex Accesorios, un negocio de accesorios para motocicletas en Bogotá y Soacha.
 
 El problema que resuelve es concreto: cuando las ventas se anotan por un lado y las existencias por otro, los números dejan de coincidir. Aquí cada venta descuenta las unidades en la misma operación y cada cambio de inventario queda registrado con su motivo.
+
+![Pantalla para registrar una venta](docs/vender.png)
 
 ## Funcionalidades
 
@@ -28,6 +30,7 @@ El problema que resuelve es concreto: cuando las ventas se anotan por un lado y 
 | Flyway | Creación y versionado de las tablas |
 | Swagger (springdoc-openapi) | Documentación interactiva |
 | JUnit 5 y Mockito | Pruebas |
+| HTML, CSS y JavaScript | Pantalla web, sin herramientas de compilación |
 | Docker Compose | Ejecución local |
 | GitHub Actions | Pruebas automáticas en cada cambio |
 
@@ -41,7 +44,7 @@ Solo requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
 docker compose up --build
 ```
 
-La primera vez tarda varios minutos, porque descarga las dependencias. Cuando aparezca `Started InventarioApplication`, abra <http://localhost:8080>.
+La primera vez tarda varios minutos, porque descarga las dependencias. Cuando aparezca `Started InventarioApplication`, abra <http://localhost:8080>. La documentación de la API está en <http://localhost:8080/swagger-ui.html>.
 
 Para detenerlo, presione `Ctrl + C`. Los datos se conservan; `docker compose down -v` los borra y deja la base como al inicio.
 
@@ -75,9 +78,24 @@ Los valores por defecto sirven para trabajar en el equipo local. Se cambian con 
 
 Con Docker Compose, copie `.env.example` como `.env` para cambiar la contraseña o los puertos. La contraseña se define al crear la base: para cambiarla después hay que recrearla con `docker compose down -v`, lo que borra los datos.
 
+## Pantalla web
+
+La pantalla usa la misma API que está documentada en Swagger.
+
+| Sección | Qué permite |
+|---|---|
+| Vender | Buscar productos, armar el pedido y registrar la venta |
+| Inventario | Registrar productos, cambiar precios y datos, mover existencias y ver sus movimientos |
+| Ventas | Consultar el historial por cliente y fecha, con el detalle de cada venta |
+| Reportes | Ver ingresos, utilidad, productos más vendidos y valor del inventario, y descargar el CSV |
+
+La barra junto a cada producto muestra el nivel de existencias. La marca vertical indica el stock mínimo, y la barra cambia a amarillo cuando hay que reponer.
+
+![Inventario con un producto en stock bajo](docs/inventario.png)
+
 ## Recorrido de prueba
 
-La base se crea con seis productos ficticios. En Swagger, abra cada operación, pulse **Try it out**, complete los datos y pulse **Execute**.
+La base se crea con seis productos ficticios. Este recorrido usa la API directamente. En Swagger, abra cada operación, pulse **Try it out**, complete los datos y pulse **Execute**.
 
 1. Consulte `GET /api/productos/1`. El casco tiene 12 unidades.
 2. Registre una venta en `POST /api/ventas`:
@@ -134,6 +152,10 @@ src/main/java/com/aeroapex/inventario
 ├── dto          Datos que entran y salen de la API
 ├── exception    Errores y su traducción a HTTP
 └── config       Swagger y zona horaria
+
+src/main/resources
+├── static       Pantalla web
+└── db/migration Tablas y productos de ejemplo
 ```
 
 ```mermaid
@@ -164,7 +186,7 @@ Las pruebas de integración recorren la API contra PostgreSQL. Se ejecutan en Gi
 
 Esta versión está pensada para uso local. No incluye inicio de sesión, por lo que no debe publicarse en internet sin agregar antes autenticación con Spring Security. Tampoco calcula IVA ni emite factura electrónica: los precios se registran como valor final.
 
-Las mejoras previstas son la anulación de ventas con devolución de existencias, los usuarios con roles y una interfaz web para el punto de venta.
+Las mejoras previstas son la anulación de ventas con devolución de existencias y los usuarios con roles.
 
 ## Autor
 
